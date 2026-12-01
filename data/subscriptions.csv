@@ -1,0 +1,9 @@
+customer_id,plan,status,monthly_fee,signup_month
+customer-001,Basic,active,29.90,2025-08
+customer-002,Basic,churned,29.90,2025-08
+customer-003,Basic,active,29.90,2025-09
+customer-004,Plus,active,59.90,2025-09
+customer-005,Plus,churned,59.90,2025-10
+customer-006,Plus,active,59.90,2025-10
+customer-007,Premium,active,99.90,2025-11
+customer-008,Premium,active,99.90,2025-11
