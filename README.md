@@ -30,6 +30,15 @@ python analyze_retention.py --input data/subscriptions.csv --output output/reten
 
 The report includes each plan's customer count, churned count, churn rate, and average monthly fee.
 
+Example report:
+
+```csv
+plan,customers,churned,churn_rate,average_monthly_fee
+Basic,3,1,33.3%,29.90
+Plus,3,1,33.3%,59.90
+Premium,2,0,0.0%,99.90
+```
+
 ## Project structure
 
 ```text
