@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 REQUIRED_FIELDS = {"customer_id", "plan", "status", "monthly_fee", "signup_month"}
+SIGNUP_MONTH_PATTERN = re.compile(r"\d{4}-(0[1-9]|1[0-2])")
 
 
 def read_subscriptions(path: Path) -> list[dict[str, str]]:
@@ -34,6 +36,9 @@ def summarize(rows: list[dict[str, str]]) -> list[dict[str, str]]:
         plan = (row.get("plan") or "").strip()
         if not plan:
             raise ValueError(f"plan cannot be empty for {customer_id}")
+        signup_month = (row.get("signup_month") or "").strip()
+        if not SIGNUP_MONTH_PATTERN.fullmatch(signup_month):
+            raise ValueError(f"signup_month must use YYYY-MM for {customer_id}: {signup_month!r}")
         status = (row.get("status") or "").strip().lower()
         if status not in {"active", "churned"}:
             raise ValueError(f"Unsupported status for {customer_id}: {status}")

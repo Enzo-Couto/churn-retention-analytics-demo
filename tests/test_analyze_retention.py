@@ -45,6 +45,11 @@ class SummarizeTests(unittest.TestCase):
         self.assertEqual(report[0]["churn_rate"], "50.0%")
         self.assertEqual(report[0]["average_monthly_fee"], "30.00")
 
+    def test_rejects_badly_formatted_signup_months(self) -> None:
+        for value in ["", "08/2025", "2025-8", "2025-00"]:
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "signup_month"):
+                retention.summarize([make_row(signup_month=value)])
+
     def test_empty_input_returns_empty_report(self) -> None:
         self.assertEqual(retention.summarize([]), [])
 
@@ -53,6 +58,7 @@ class SummarizeTests(unittest.TestCase):
             "Duplicate customer_id": [make_row("c-1"), make_row("c-1")],
             "customer_id cannot be empty": [make_row(" ")],
             "plan cannot be empty": [make_row(plan="")],
+            "signup_month must use YYYY-MM": [make_row(signup_month="2025-13")],
             "Unsupported status": [make_row(status="paused")],
             "Invalid monthly_fee": [make_row(monthly_fee="abc")],
             "non-negative": [make_row(monthly_fee="-1")],
