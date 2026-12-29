@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 REQUIRED_FIELDS = {"customer_id", "plan", "status", "monthly_fee", "signup_month"}
+SIGNUP_MONTH_PATTERN = re.compile(r"\d{4}-(0[1-9]|1[0-2])")
 
 
 def read_subscriptions(path: Path) -> list[dict[str, str]]:
@@ -21,17 +23,32 @@ def read_subscriptions(path: Path) -> list[dict[str, str]]:
 
 def summarize(rows: list[dict[str, str]]) -> list[dict[str, str]]:
     groups: dict[str, list[tuple[str, Decimal]]] = defaultdict(list)
+    seen_ids: set[str] = set()
     for row in rows:
-        status = row["status"].strip().lower()
+        # Short CSV rows leave missing cells as None, so read every field defensively.
+        customer_id = (row.get("customer_id") or "").strip()
+        if not customer_id:
+            raise ValueError("customer_id cannot be empty")
+        if customer_id in seen_ids:
+            raise ValueError(f"Duplicate customer_id: {customer_id}")
+        seen_ids.add(customer_id)
+
+        plan = (row.get("plan") or "").strip()
+        if not plan:
+            raise ValueError(f"plan cannot be empty for {customer_id}")
+        signup_month = (row.get("signup_month") or "").strip()
+        if not SIGNUP_MONTH_PATTERN.fullmatch(signup_month):
+            raise ValueError(f"signup_month must use YYYY-MM for {customer_id}: {signup_month!r}")
+        status = (row.get("status") or "").strip().lower()
         if status not in {"active", "churned"}:
-            raise ValueError(f"Unsupported status for {row['customer_id']}: {status}")
+            raise ValueError(f"Unsupported status for {customer_id}: {status}")
         try:
-            fee = Decimal(row["monthly_fee"])
+            fee = Decimal((row.get("monthly_fee") or "").strip())
         except InvalidOperation as exc:
-            raise ValueError(f"Invalid monthly_fee for {row['customer_id']}") from exc
+            raise ValueError(f"Invalid monthly_fee for {customer_id}") from exc
         if not fee.is_finite() or fee < 0:
-            raise ValueError(f"monthly_fee must be a non-negative number for {row['customer_id']}")
-        groups[row["plan"].strip()].append((status, fee))
+            raise ValueError(f"monthly_fee must be a non-negative number for {customer_id}")
+        groups[plan].append((status, fee))
 
     result = []
     for plan, customers in sorted(groups.items()):

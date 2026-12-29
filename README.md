@@ -6,7 +6,7 @@ A dependency-free Python command-line example that summarizes subscription reten
 
 ## What it demonstrates
 
-- Input schema validation and clear errors for invalid records
+- Input schema validation and clear errors for invalid, incomplete or duplicate records
 - Churn-rate and average monthly-fee aggregation by plan
 - Decimal-safe handling of monetary values
 - CSV report generation from a reproducible CLI
@@ -39,6 +39,14 @@ Plus,3,1,33.3%,59.90
 Premium,2,0,0.0%,99.90
 ```
 
+## Tests
+
+```bash
+python -m unittest
+```
+
+GitHub Actions runs the tests and builds the sample report on Python 3.10 and 3.13 for every push and pull request.
+
 ## Project structure
 
 ```text
@@ -46,6 +54,8 @@ Premium,2,0,0.0%,99.90
 ├── analyze_retention.py
 ├── data/
 │   └── subscriptions.csv
+├── tests/
+│   └── test_analyze_retention.py
 └── output/                 # generated locally
 ```
 
